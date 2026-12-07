@@ -182,6 +182,65 @@ fun ClockScreen(
                         color = CelestialCyan
                     )
 
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // American Local Equation Banner
+                    Surface(
+                        color = CosmicSurfaceVariant,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, SolarGold.copy(alpha = 0.3f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "EQUATION: C = Sunrise ' - ( H + M + S + Ms ) = 00:00",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = SolarGoldLight
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Creespyracies Clock Display (HH:MM:SS:yoctoseconds)
+                    if (state.creespyraciesString.isNotEmpty()) {
+                        Surface(
+                            color = CosmicSurfaceVariant.copy(alpha = 0.7f),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = "Creespyracies: ${state.creespyraciesString}",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp
+                                ),
+                                color = AuroraGreen,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // JAPStudios Full Time String
+                    if (state.japStudiosString.isNotEmpty()) {
+                        Text(
+                            text = state.japStudiosString,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.sp
+                            ),
+                            color = TextMuted,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(12.dp))
 
                     // Gregorian Comparison Pill

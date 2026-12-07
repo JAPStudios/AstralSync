@@ -7,14 +7,13 @@ import java.util.TimeZone
 
 class ExampleUnitTest {
     @Test
-    fun testAstralSolarMilestonesWindham() {
-        // Windham, NY: 42.345996, -74.246748
+    fun testAstralSolarMilestonesBeachFalls() {
         val nyTz = TimeZone.getTimeZone("America/New_York")
-        val timestamp = 1682416800000L // April 25, 2023
+        val timestamp = 1682416800000L
 
         val milestones = AstralCalculator.computeMilestones(
-            latitude = 42.345996,
-            longitude = -74.246748,
+            latitude = LocationPresets.BEACH_FALLS.latitude,
+            longitude = LocationPresets.BEACH_FALLS.longitude,
             timestampMillis = timestamp,
             timeZone = nyTz
         )
@@ -30,8 +29,8 @@ class ExampleUnitTest {
         val timestamp = 1682416800000L
 
         val milestones = AstralCalculator.computeMilestones(
-            latitude = 42.345996,
-            longitude = -74.246748,
+            latitude = LocationPresets.DEVICE_HORIZON.latitude,
+            longitude = LocationPresets.DEVICE_HORIZON.longitude,
             timestampMillis = timestamp,
             timeZone = nyTz
         )

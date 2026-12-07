@@ -76,10 +76,10 @@ fun CalculatorScreen(
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         PresetButton(
-                            title = "Sept 2, 2004 02:18 (New York)",
+                            title = "Sept 2, 2004 02:18 (New System Conversion)",
                             subtitle = "Calculates Earth Age, Month 8 / October, Day 17, Mayan Sign Earth (Kab'an)",
                             onClick = {
-                                onLoadPreset(2004, 9, 2, 2, 18, LocationPresets.WINDHAM_NY)
+                                onLoadPreset(2004, 9, 2, 2, 18, LocationPresets.DEVICE_HORIZON)
                             },
                             tag = "preset_sept_2_2004"
                         )
@@ -92,12 +92,12 @@ fun CalculatorScreen(
                             tag = "preset_oct_25_2007"
                         )
                         PresetButton(
-                            title = "April 25, 2023 19:49 (Windham, NY)",
-                            subtitle = "Sunrise 06:00 -> 00:00, Sunset 19:49 -> 13:49 Astral Time",
+                            title = "Beach Falls Test Run",
+                            subtitle = "Testing sunrise/sunset translation within the first month of the year",
                             onClick = {
-                                onLoadPreset(2023, 4, 25, 19, 49, LocationPresets.WINDHAM_NY)
+                                onLoadPreset(2023, 1, 15, 12, 0, LocationPresets.BEACH_FALLS)
                             },
-                            tag = "preset_april_25_2023"
+                            tag = "preset_beach_falls"
                         )
                     }
                 }

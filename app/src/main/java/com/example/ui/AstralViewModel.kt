@@ -14,31 +14,31 @@ import java.util.Calendar
 import java.util.TimeZone
 
 data class AstralUiState(
-    val currentCoordinate: LocationCoordinate = LocationPresets.WINDHAM_NY,
+    val currentCoordinate: LocationCoordinate = LocationPresets.DEVICE_HORIZON,
     val isGpsActive: Boolean = false,
     val isSouthernHemisphere: Boolean = false,
     val isHighPrecisionQuantum: Boolean = true,
     val currentMillis: Long = System.currentTimeMillis(),
     val nanoOffset: Long = System.nanoTime(),
     val milestones: AstralCalculator.SolarMilestones = AstralCalculator.computeMilestones(
-        latitude = LocationPresets.WINDHAM_NY.latitude,
-        longitude = LocationPresets.WINDHAM_NY.longitude,
+        latitude = LocationPresets.DEVICE_HORIZON.latitude,
+        longitude = LocationPresets.DEVICE_HORIZON.longitude,
         timestampMillis = System.currentTimeMillis(),
-        timeZone = TimeZone.getTimeZone(LocationPresets.WINDHAM_NY.timeZoneId)
+        timeZone = TimeZone.getTimeZone(LocationPresets.DEVICE_HORIZON.timeZoneId)
     ),
     val astralTime: AstralCalculator.AstralTime = AstralCalculator.computeAstralTime(
         currentTimeMillis = System.currentTimeMillis(),
         nanoOffset = System.nanoTime(),
         milestones = AstralCalculator.computeMilestones(
-            latitude = LocationPresets.WINDHAM_NY.latitude,
-            longitude = LocationPresets.WINDHAM_NY.longitude,
+            latitude = LocationPresets.DEVICE_HORIZON.latitude,
+            longitude = LocationPresets.DEVICE_HORIZON.longitude,
             timestampMillis = System.currentTimeMillis(),
-            timeZone = TimeZone.getTimeZone(LocationPresets.WINDHAM_NY.timeZoneId)
+            timeZone = TimeZone.getTimeZone(LocationPresets.DEVICE_HORIZON.timeZoneId)
         )
     ),
     val solarPosition: AstralCalculator.SolarPosition = AstralCalculator.computeSolarPosition(
-        latitude = LocationPresets.WINDHAM_NY.latitude,
-        longitude = LocationPresets.WINDHAM_NY.longitude,
+        latitude = LocationPresets.DEVICE_HORIZON.latitude,
+        longitude = LocationPresets.DEVICE_HORIZON.longitude,
         timestampMillis = System.currentTimeMillis()
     ),
     val astralDate: AstralCalendarEngine.AstralDateResult = AstralCalendarEngine.calculateAstralDate(
@@ -55,9 +55,11 @@ data class AstralUiState(
     val calcDay: Int = 2,
     val calcHour: Int = 2,
     val calcMinute: Int = 18,
-    val calcLocation: LocationCoordinate = LocationPresets.WINDHAM_NY,
+    val calcLocation: LocationCoordinate = LocationPresets.DEVICE_HORIZON,
     val calcResult: AstralDateConversionResult? = null,
-    val currentScreen: NavigationScreen = NavigationScreen.CLOCK
+    val currentScreen: NavigationScreen = NavigationScreen.CLOCK,
+    val japStudiosString: String = "",
+    val creespyraciesString: String = ""
 )
 
 enum class NavigationScreen(val label: String) {
@@ -92,8 +94,7 @@ class AstralViewModel : ViewModel() {
     val uiState: StateFlow<AstralUiState> = _uiState.asStateFlow()
 
     init {
-        // Initialize default conversion with user's September 2, 2004 milestone
-        loadCalculatorPreset(2004, 9, 2, 2, 18, LocationPresets.WINDHAM_NY)
+        loadCalculatorPreset(2004, 9, 2, 2, 18, LocationPresets.DEVICE_HORIZON)
         startChronometerLoop()
     }
 
@@ -134,6 +135,25 @@ class AstralViewModel : ViewModel() {
                     currentNanos = nanos
                 )
 
+                val cal = Calendar.getInstance(tz).apply { timeInMillis = now }
+                val y = cal.get(Calendar.YEAR)
+                val mo = String.format("%02d", cal.get(Calendar.MONTH) + 1)
+                val d = String.format("%02d", cal.get(Calendar.DAY_OF_MONTH))
+                val hr = String.format("%02d", astralTime.hours)
+                val mn = String.format("%02d", astralTime.minutes)
+                val sc = String.format("%02d", astralTime.seconds)
+                val ms = String.format("%03d", astralTime.milliseconds)
+                val us = String.format("%03d", astralTime.microseconds)
+                val ns = String.format("%03d", astralTime.nanoseconds)
+                val ps = quantum.picoseconds
+                val fs = quantum.femtoseconds
+                val attos = quantum.attoseconds
+                val zs = String.format("%03d", ((nanos / 100) % 1000).toInt())
+                val ys = String.format("%03d", (nanos % 1000).toInt())
+
+                val japDig = "$y/$mo/$d/$hr:$mn:$sc:$ms:$us:$ns:$ps:$fs:$attos:$zs:$ys"
+                val creespTime = "$hr:$mn:$sc:$ys"
+
                 _uiState.update { state ->
                     state.copy(
                         currentMillis = now,
@@ -142,7 +162,9 @@ class AstralViewModel : ViewModel() {
                         astralTime = astralTime,
                         solarPosition = solarPos,
                         astralDate = astralDate,
-                        quantumChronometry = quantum
+                        quantumChronometry = quantum,
+                        japStudiosString = japDig,
+                        creespyraciesString = creespTime
                     )
                 }
 
