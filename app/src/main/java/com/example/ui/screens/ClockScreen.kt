@@ -205,40 +205,24 @@ fun ClockScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Creespyracies Clock Display (HH:MM:SS:yoctoseconds)
-                    if (state.creespyraciesString.isNotEmpty()) {
+                    if (state.fullQuantumChronometerString.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(10.dp))
                         Surface(
-                            color = CosmicSurfaceVariant.copy(alpha = 0.7f),
+                            color = CosmicSurfaceVariant.copy(alpha = 0.6f),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = "Creespyracies: ${state.creespyraciesString}",
+                                text = state.fullQuantumChronometerString,
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 11.sp
+                                    fontSize = 10.sp
                                 ),
-                                color = AuroraGreen,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                color = CelestialCyan,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    // JAPStudios Full Time String
-                    if (state.japStudiosString.isNotEmpty()) {
-                        Text(
-                            text = state.japStudiosString,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp
-                            ),
-                            color = TextMuted,
-                            maxLines = 1,
-                            textAlign = TextAlign.Center
-                        )
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))

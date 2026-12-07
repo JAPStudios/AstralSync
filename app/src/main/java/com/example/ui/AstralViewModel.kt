@@ -58,8 +58,7 @@ data class AstralUiState(
     val calcLocation: LocationCoordinate = LocationPresets.DEVICE_HORIZON,
     val calcResult: AstralDateConversionResult? = null,
     val currentScreen: NavigationScreen = NavigationScreen.CLOCK,
-    val japStudiosString: String = "",
-    val creespyraciesString: String = ""
+    val fullQuantumChronometerString: String = ""
 )
 
 enum class NavigationScreen(val label: String) {
@@ -151,8 +150,7 @@ class AstralViewModel : ViewModel() {
                 val zs = String.format("%03d", ((nanos / 100) % 1000).toInt())
                 val ys = String.format("%03d", (nanos % 1000).toInt())
 
-                val japDig = "$y/$mo/$d/$hr:$mn:$sc:$ms:$us:$ns:$ps:$fs:$attos:$zs:$ys"
-                val creespTime = "$hr:$mn:$sc:$ys"
+                val fullChronometer = "$y/$mo/$d/$hr:$mn:$sc:$ms:$us:$ns:$ps:$fs:$attos:$zs:$ys"
 
                 _uiState.update { state ->
                     state.copy(
@@ -163,8 +161,7 @@ class AstralViewModel : ViewModel() {
                         solarPosition = solarPos,
                         astralDate = astralDate,
                         quantumChronometry = quantum,
-                        japStudiosString = japDig,
-                        creespyraciesString = creespTime
+                        fullQuantumChronometerString = fullChronometer
                     )
                 }
 
