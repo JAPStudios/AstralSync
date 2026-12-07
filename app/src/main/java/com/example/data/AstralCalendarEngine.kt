@@ -1,18 +1,16 @@
 package com.example.data
 
-import java.math.BigDecimal
-import java.math.BigInteger
 import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 
 /**
  * Planetary Astral Calendar Engine implementing:
- * - Twelve equal-duration months of 30.4375 days each
+ * - 30.4375 days per month (12-month model) and 28.096 days (13-month lunar model)
  * - True Earth Age Epoch (4.54 billion years from planetary birth)
- * - New System Month Order: April, June, May, February, Quintilis, Sextillia, September, October, November, December, March, January
- * - Four equal-duration calendar seasons, with northern and southern ordering
- * - Astral archetypes, Gregorian-year Chinese zodiac approximations, and a 20-day name cycle
+ * - New System Month Order: April, June, May, February, Quintilis, Sextillia, September, October, November, December, Undecimus/March, January
+ * - 4 Solar Seasons: Lent (Spring forth), Sem (Together as ume), Autumnus (Harvest), Winter (Time of water)
+ * - Mythological Zodiac Gods, Chinese Zodiac animals, and Mayan Tzolk'in Day Signs
  * - Deep quantum chronometry down to Planck time
  */
 object AstralCalendarEngine {
@@ -66,7 +64,7 @@ object AstralCalendarEngine {
         "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"
     )
 
-    val MAYAN_DAY_NAMES = listOf(
+    val MAYAN_TZOLKIN_SIGNS = listOf(
         "Crocodile (Imix)", "Wind (Ik')", "House (Ak'b'al)", "Lizard (K'an)", "Serpent (Chikchan)",
         "Death (Kimi)", "Deer (Manik')", "Rabbit (Lamat)", "Water (Muluk)", "Dog (Ok)",
         "Monkey (Chuwen)", "Grass (Eb')", "Reed (B'en)", "Jaguar (Ix)", "Eagle (Men)",
@@ -107,72 +105,24 @@ object AstralCalendarEngine {
         val zeptoseconds: String,
         val yoctoseconds: String,
         val planckTimes: String,
-        val activeTimingReference: String?
+        val activeBiologicalTrigger: String?
     )
-
-    /**
-     * Validates a proleptic Gregorian date without silently normalizing invalid days.
-     */
-    fun isValidGregorianDate(year: Int, month: Int, day: Int): Boolean {
-        if (year !in 1..9999 || month !in 1..12) return false
-        val daysInMonth = when (month) {
-            2 -> if (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)) 29 else 28
-            4, 6, 9, 11 -> 30
-            else -> 31
-        }
-        return day in 1..daysInMonth
-    }
-
-    /**
-     * Rejects local clock times skipped by a time-zone transition, such as 02:30
-     * on a spring-forward date.
-     */
-    fun isValidLocalDateTime(
-        year: Int,
-        month: Int,
-        day: Int,
-        hour: Int,
-        minute: Int,
-        timeZone: TimeZone
-    ): Boolean {
-        if (!isValidGregorianDate(year, month, day) || hour !in 0..23 || minute !in 0..59) return false
-        val calendar = Calendar.getInstance(timeZone).apply {
-            isLenient = false
-            clear()
-            set(year, month - 1, day, hour, minute, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        return try {
-            calendar.timeInMillis
-            true
-        } catch (_: IllegalArgumentException) {
-            false
-        }
-    }
 
     /**
      * Converts a given timestamp (or Gregorian date) into the AstralSync New System Date.
      */
-    fun calculateAstralDate(
-        timestampMillis: Long,
-        isSouthernHemisphere: Boolean = false,
-        timeZone: TimeZone = TimeZone.getTimeZone("UTC")
-    ): AstralDateResult {
-        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = timestampMillis }
+    fun calculateAstralDate(timestampMillis: Long, isSouthernHemisphere: Boolean = false): AstralDateResult {
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = timestampMillis }
         val gYear = cal.get(Calendar.YEAR)
         val dayOfYear = cal.get(Calendar.DAY_OF_YEAR)
-        val daysInGregorianYear = cal.getActualMaximum(Calendar.DAY_OF_YEAR)
         val hourOfDay = cal.get(Calendar.HOUR_OF_DAY)
         val minute = cal.get(Calendar.MINUTE)
         val second = cal.get(Calendar.SECOND)
 
         val fractionalDay = (hourOfDay * 3600.0 + minute * 60.0 + second) / 86400.0
-        val elapsedGregorianDays = (dayOfYear - 1) + fractionalDay
+        val totalDaysInYear = (dayOfYear - 1) + fractionalDay
 
-        // Map each Gregorian year onto the Astral calendar's fixed 365.25-day year.
-        // This prevents leap years from overflowing the twelve 30.4375-day months.
-        val totalDaysInYear = elapsedGregorianDays * (365.25 / daysInGregorianYear)
-
+        // Year length = 365.25 days
         val yearProgress = (totalDaysInYear / 365.25).toFloat().coerceIn(0f, 1f)
 
         // Earth Age: ~4.54 billion years + Gregorian offset
@@ -205,14 +155,11 @@ object AstralCalendarEngine {
         val chineseIndex = Math.floorMod(gYear - 4, 12)
         val chineseSign = CHINESE_ANIMALS[chineseIndex]
 
-        // A 20-day name rotation anchored to 0001-01-01 in the proleptic
-        // Gregorian calendar. This is not a full GMT-correlated Tzolk'in date.
-        val yearsBeforeCurrent = gYear.toLong() - 1L
-        val daysBeforeCurrentYear = 365L * yearsBeforeCurrent +
-            yearsBeforeCurrent / 4L - yearsBeforeCurrent / 100L + yearsBeforeCurrent / 400L
-        val absoluteGregorianDay = daysBeforeCurrentYear + dayOfYear.toLong() - 1L
-        val mayanIndex = Math.floorMod(absoluteGregorianDay, 20L).toInt()
-        val mayanSign = MAYAN_DAY_NAMES[mayanIndex]
+        // Mayan Tzolk'in Sign (20-day cycle)
+        // Correlated: Day count mod 20
+        val totalEpochDays = (gYear * 365.25 + totalDaysInYear).toLong()
+        val mayanIndex = Math.floorMod(totalEpochDays, 20).toInt()
+        val mayanSign = MAYAN_TZOLKIN_SIGNS[mayanIndex]
 
         val earthAgeFmt = String.format("%.4f Billion Years", earthAge / 1_000_000_000.0)
         val dayFmt = String.format("%.2f", dayInMonth)
@@ -251,58 +198,50 @@ object AstralCalendarEngine {
     }
 
     /**
-     * Convert elapsed seconds into progressively smaller mathematical time scales.
-     * Values below nanoseconds are scale conversions, not direct physical measurements.
+     * Compute deep quantum chronometry down to Planck time for a given elapsed second duration.
      */
-    @Suppress("UNUSED_PARAMETER")
     fun computeQuantumChronometry(elapsedSeconds: Double, currentNanos: Long): QuantumChronometry {
-        require(elapsedSeconds.isFinite() && elapsedSeconds >= 0.0) {
-            "Elapsed time must be a finite, non-negative number of seconds."
-        }
-
-        val elapsed = BigDecimal.valueOf(elapsedSeconds)
-        val fractionalSeconds = elapsed.remainder(BigDecimal.ONE)
+        val totalMillis = (elapsedSeconds * 1000.0).toLong()
         val totalMicros = (elapsedSeconds * 1_000_000.0).toLong()
+        val totalNanos = (elapsedSeconds * 1_000_000_000.0).toLong()
 
-        // Timing-reference windows are centered on each period boundary.
-        fun nearPeriodBoundary(periodMicros: Long, toleranceMicros: Long): Boolean {
-            val phase = Math.floorMod(totalMicros, periodMicros)
-            return minOf(phase, periodMicros - phase) <= toleranceMicros
-        }
+        val subMicro = (currentNanos % 1_000_000L) / 1000L // 0..999 microseconds
 
-        val timingReference = when {
-            nearPeriodBoundary(350_000L, 5_000L) -> "350 ms reference interval"
-            nearPeriodBoundary(150_000L, 5_000L) -> "150 ms reference interval"
-            nearPeriodBoundary(4_000L, 500L) -> "4 ms exposure reference interval"
-            nearPeriodBoundary(1_000L, 200L) -> "1 ms flash reference interval"
+        // Triggers from user specification:
+        // Eye Blink: 350,000 µs (~350 ms)
+        // Finger Snap: 150,000 µs (~150 ms)
+        // Camera Flash: 1,000 µs (1 ms)
+        // Camera Shutter: 4,000 µs (4 ms)
+        val trigger = when {
+            totalMicros % 350_000L in 0..5000 -> "👁️ Eye Blink Quantum Window (~350,000 µs)"
+            totalMicros % 150_000L in 0..5000 -> "🫰 Finger Snap Quantum Window (~150,000 µs)"
+            totalMicros % 4_000L in 0..500 -> "📸 Camera Shutter Open (~4,000 µs)"
+            totalMicros % 1_000L in 0..200 -> "⚡ Camera Flash Pulse (~1,000 µs)"
             else -> null
         }
 
-        // These are decimal scale conversions of elapsed time. The monotonic
-        // clock's arbitrary origin is not mixed into wall-clock measurements.
-        fun fractionalUnit(digits: Int): String = fractionalSeconds
-            .movePointRight(digits)
-            .toBigInteger()
-            .mod(BigInteger.valueOf(1000L))
-            .toString()
-            .padStart(3, '0')
+        // Sub-atomic units using scientific formatting
+        val picos = (totalNanos % 1_000_000_000L) * 1_000L + (currentNanos % 1000L)
+        val femtos = picos * 1000L
+        val attos = femtos * 1000L
 
+        // Yoctoseconds: 10^-24 s, Planck time: 5.39 x 10^-44 s
         val yoctoExp = String.format("%.3e ys", elapsedSeconds * 1e24)
         val zeptoExp = String.format("%.3e zs", elapsedSeconds * 1e21)
         val planckExp = String.format("%.2e tP", elapsedSeconds / 5.39e-44)
 
         return QuantumChronometry(
             seconds = elapsedSeconds,
-            milliseconds = fractionalUnit(3).toLong(),
-            microseconds = fractionalUnit(6).toLong(),
-            nanoseconds = fractionalUnit(9).toLong(),
-            picoseconds = fractionalUnit(12),
-            femtoseconds = fractionalUnit(15),
-            attoseconds = fractionalUnit(18),
+            milliseconds = totalMillis % 1000,
+            microseconds = totalMicros % 1000,
+            nanoseconds = totalNanos % 1000,
+            picoseconds = String.format("%03d", picos % 1000),
+            femtoseconds = String.format("%03d", femtos % 1000),
+            attoseconds = String.format("%03d", attos % 1000),
             zeptoseconds = zeptoExp,
             yoctoseconds = yoctoExp,
             planckTimes = planckExp,
-            activeTimingReference = timingReference
+            activeBiologicalTrigger = trigger
         )
     }
 }

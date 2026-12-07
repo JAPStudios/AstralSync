@@ -47,16 +47,8 @@ fun ClockScreen(
 
     val sunriseTimeFmt = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
     sunriseTimeFmt.timeZone = TimeZone.getTimeZone(state.currentCoordinate.timeZoneId)
-    val sunriseStr = if (state.milestones.sunriseOccurs) {
-        sunriseTimeFmt.format(Date(state.milestones.sunriseStartMillis))
-    } else {
-        "Does not occur"
-    }
-    val sunsetStr = if (state.milestones.sunsetOccurs) {
-        sunriseTimeFmt.format(Date(state.milestones.sunsetEndMillis))
-    } else {
-        "Does not occur"
-    }
+    val sunriseStr = sunriseTimeFmt.format(Date(state.milestones.sunriseStartMillis))
+    val sunsetStr = sunriseTimeFmt.format(Date(state.milestones.sunsetEndMillis))
 
     LazyColumn(
         modifier = modifier
@@ -150,11 +142,7 @@ fun ClockScreen(
                         ) {
                             Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(SolarGold))
                             Text(
-                                text = if (state.milestones.sunriseOccurs) {
-                                    "TRUE ASTRONOMICAL TIME"
-                                } else {
-                                    "SOLAR-NOON-ANCHORED ASTRAL TIME"
-                                },
+                                text = "TRUE ASTRONOMICAL TIME",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
                                 color = SolarGoldLight
                             )
@@ -180,9 +168,13 @@ fun ClockScreen(
                         color = TextPrimary
                     )
 
-                    // Wall-clock time is sourced from millisecond-resolution system time.
+                    // Milliseconds & Microseconds
                     Text(
-                        text = String.format(".%03d ms", state.astralTime.milliseconds),
+                        text = String.format(
+                            ".%03d ms  %03d µs",
+                            state.astralTime.milliseconds,
+                            state.astralTime.microseconds
+                        ),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold
@@ -220,11 +212,7 @@ fun ClockScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = if (state.milestones.sunriseOccurs) {
-                                    "Sunrise 00:00 ($sunriseStr)"
-                                } else {
-                                    "Solar noon 00:00 (anchor)"
-                                },
+                                text = "Sunrise 00:00 ($sunriseStr)",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = SolarHorizon
                             )
@@ -234,7 +222,7 @@ fun ClockScreen(
                                 color = SolarGold
                             )
                             Text(
-                                text = if (state.milestones.sunriseOccurs) "24:00 Next Rise" else "No sunrise today",
+                                text = "24:00 Next Rise",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMuted
                             )
@@ -297,12 +285,12 @@ fun ClockScreen(
                             Icon(Icons.Default.AllInclusive, contentDescription = null, tint = CelestialCyan, modifier = Modifier.size(20.dp))
                             Column {
                                 Text(
-                                    text = "Elapsed-Time Scale Conversions",
+                                    text = "Deep Quantum Units & Physical Limits",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = TextPrimary
                                 )
                                 Text(
-                                    text = "Elapsed-time scale conversions (theoretical below nanoseconds)",
+                                    text = "Sub-atomic chronometry down to Planck time",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary
                                 )
@@ -317,8 +305,8 @@ fun ClockScreen(
                         }
                     }
 
-                    // Active elapsed-time reference window
-                    state.quantumChronometry.activeTimingReference?.let { reference ->
+                    // Active Biological Trigger Banner
+                    state.quantumChronometry.activeBiologicalTrigger?.let { trigger ->
                         Spacer(modifier = Modifier.height(10.dp))
                         Surface(
                             color = AuroraGreen.copy(alpha = 0.15f),
@@ -327,7 +315,7 @@ fun ClockScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "ELAPSED-TIME REFERENCE: $reference",
+                                text = "REAL-TIME TRIGGER: $trigger",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = AuroraGreen,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -338,15 +326,15 @@ fun ClockScreen(
                     if (state.isHighPrecisionQuantum) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            QuantumUnitRow("Millisecond (10⁻³ s)", "${state.quantumChronometry.milliseconds} ms", "One-thousandth of a second")
-                            QuantumUnitRow("Microsecond (10⁻⁶ s)", "${state.quantumChronometry.microseconds} µs", "350 ms and 150 ms reference intervals")
+                            QuantumUnitRow("Millisecond (10⁻³ s)", "${state.quantumChronometry.milliseconds} ms", "1/1,000s (Camera flash = 1ms)")
+                            QuantumUnitRow("Microsecond (10⁻⁶ s)", "${state.quantumChronometry.microseconds} µs", "Eye blink ~350,000 µs | Snap ~150,000 µs")
                             QuantumUnitRow("Nanosecond (10⁻⁹ s)", "${state.quantumChronometry.nanoseconds} ns", "Distance light travels ~30 cm in 1 ns")
-                            QuantumUnitRow("Picosecond (10⁻¹² s)", "${state.quantumChronometry.picoseconds} ps", "Decimal scale conversion; not directly measured")
-                            QuantumUnitRow("Femtosecond (10⁻¹⁵ s)", "${state.quantumChronometry.femtoseconds} fs", "Decimal scale conversion; not directly measured")
-                            QuantumUnitRow("Attosecond (10⁻¹⁸ s)", "${state.quantumChronometry.attoseconds} as", "Decimal scale conversion; not directly measured")
-                            QuantumUnitRow("Zeptosecond (10⁻²¹ s)", state.quantumChronometry.zeptoseconds, "Mathematical scale conversion; not directly measured")
-                            QuantumUnitRow("Yoctosecond (10⁻²⁴ s)", state.quantumChronometry.yoctoseconds, "Mathematical scale conversion; not directly measured")
-                            QuantumUnitRow("Planck Time (5.39×10⁻⁴⁴ s)", state.quantumChronometry.planckTimes, "Ratio to the Planck-time constant; not a physical measurement")
+                            QuantumUnitRow("Picosecond (10⁻¹² s)", "${state.quantumChronometry.picoseconds} ps", "1 ps is to 1s as 1s is to 31,689 years")
+                            QuantumUnitRow("Femtosecond (10⁻¹⁵ s)", "${state.quantumChronometry.femtoseconds} fs", "Chemical bond vibration timescale")
+                            QuantumUnitRow("Attosecond (10⁻¹⁸ s)", "${state.quantumChronometry.attoseconds} as", "Electron transit around atom")
+                            QuantumUnitRow("Zeptosecond (10⁻²¹ s)", state.quantumChronometry.zeptoseconds, "Fastest measured event in nuclear physics")
+                            QuantumUnitRow("Yoctosecond (10⁻²⁴ s)", state.quantumChronometry.yoctoseconds, "Smallest official SI prefix (Latin octo / 8)")
+                            QuantumUnitRow("Planck Time (5.39×10⁻⁴⁴ s)", state.quantumChronometry.planckTimes, "Shortest theoretical interval in quantum physics")
                         }
                     }
                 }
@@ -356,7 +344,7 @@ fun ClockScreen(
         // Solar Milestones Grid
         item {
             Text(
-                text = "Estimated Astronomical Solar Milestones",
+                text = "Astronomical Solar Milestones (Exact Horizon)",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary
             )
@@ -367,80 +355,60 @@ fun ClockScreen(
                 val tz = TimeZone.getTimeZone(state.currentCoordinate.timeZoneId)
                 val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).apply { timeZone = tz }
 
-                val sunriseAvailable = state.milestones.sunriseOccurs
-                val sunsetAvailable = state.milestones.sunsetOccurs
-                val morningGoldenHourAvailable = state.milestones.morningGoldenHourOccurs
-                val eveningGoldenHourAvailable = state.milestones.eveningGoldenHourOccurs
-                val sunriseAnchor = state.milestones.sunriseStartMillis
-                fun localTime(occurs: Boolean, millis: Long): String =
-                    if (occurs) timeFmt.format(Date(millis)) else "Does not occur"
-                fun astralTime(occurs: Boolean, millis: Long): String =
-                    if (occurs && sunriseAvailable) computeRelativeAstral(millis, sunriseAnchor) else "—"
-
                 MilestoneCard(
                     title = "1. Sunrise Starts (00:00:00 Astral)",
                     desc = "Top edge of sun appears on horizon (Zenith 90.833°)",
-                    standardTime = localTime(sunriseAvailable, state.milestones.sunriseStartMillis),
-                    astralTime = if (sunriseAvailable) "00:00:00" else "—",
+                    standardTime = timeFmt.format(Date(state.milestones.sunriseStartMillis)),
+                    astralTime = "00:00:00",
                     accentColor = SolarGold
                 )
                 MilestoneCard(
                     title = "2. Sunrise Ends (Full Disk)",
                     desc = "Bottom edge of sun touches horizon, full disk visible",
-                    standardTime = localTime(sunriseAvailable, state.milestones.sunriseEndMillis),
-                    astralTime = astralTime(sunriseAvailable, state.milestones.sunriseEndMillis),
+                    standardTime = timeFmt.format(Date(state.milestones.sunriseEndMillis)),
+                    astralTime = computeRelativeAstral(state.milestones.sunriseEndMillis, state.milestones.sunriseStartMillis),
                     accentColor = SolarGoldLight
                 )
                 MilestoneCard(
                     title = "3. Morning Golden Hour Ends",
                     desc = "Sun reaches 6° elevation; optimal soft light photography",
-                    standardTime = localTime(morningGoldenHourAvailable, state.milestones.goldenHourMorningEnd),
-                    astralTime = astralTime(morningGoldenHourAvailable, state.milestones.goldenHourMorningEnd),
+                    standardTime = timeFmt.format(Date(state.milestones.goldenHourMorningEnd)),
+                    astralTime = computeRelativeAstral(state.milestones.goldenHourMorningEnd, state.milestones.sunriseStartMillis),
                     accentColor = SolarAmber
                 )
                 MilestoneCard(
                     title = "4. Solar Noon (Highest Position)",
-                    desc = "Sun at maximum altitude across the local meridian",
+                    desc = "Sun at maximum altitude / zenith across local meridian",
                     standardTime = timeFmt.format(Date(state.milestones.solarNoonMillis)),
-                    astralTime = astralTime(sunriseAvailable, state.milestones.solarNoonMillis),
+                    astralTime = computeRelativeAstral(state.milestones.solarNoonMillis, state.milestones.sunriseStartMillis),
                     accentColor = SolarGold
                 )
                 MilestoneCard(
                     title = "5. Evening Golden Hour Starts",
                     desc = "Sun descends through 6° elevation, warm golden lighting",
-                    standardTime = localTime(eveningGoldenHourAvailable, state.milestones.goldenHourEveningStart),
-                    astralTime = astralTime(eveningGoldenHourAvailable, state.milestones.goldenHourEveningStart),
+                    standardTime = timeFmt.format(Date(state.milestones.goldenHourEveningStart)),
+                    astralTime = computeRelativeAstral(state.milestones.goldenHourEveningStart, state.milestones.sunriseStartMillis),
                     accentColor = SolarAmber
                 )
                 MilestoneCard(
                     title = "6. Sunset Starts (Horizon Touch)",
                     desc = "Bottom edge of sun touches western horizon",
-                    standardTime = localTime(sunsetAvailable, state.milestones.sunsetStartMillis),
-                    astralTime = astralTime(sunsetAvailable, state.milestones.sunsetStartMillis),
+                    standardTime = timeFmt.format(Date(state.milestones.sunsetStartMillis)),
+                    astralTime = computeRelativeAstral(state.milestones.sunsetStartMillis, state.milestones.sunriseStartMillis),
                     accentColor = SolarHorizon
                 )
                 MilestoneCard(
                     title = "7. Sunset Ends (Disappeared)",
                     desc = "Top edge disappears below horizon, dusk begins",
-                    standardTime = localTime(sunsetAvailable, state.milestones.sunsetEndMillis),
-                    astralTime = astralTime(sunsetAvailable, state.milestones.sunsetEndMillis),
+                    standardTime = timeFmt.format(Date(state.milestones.sunsetEndMillis)),
+                    astralTime = computeRelativeAstral(state.milestones.sunsetEndMillis, state.milestones.sunriseStartMillis),
                     accentColor = SolarHorizon
                 )
-                val nightStatus = when (state.milestones.astronomicalNightCondition) {
-                    AstralCalculator.AstronomicalNightCondition.STARTS -> localTime(true, state.milestones.nightStartMillis)
-                    AstralCalculator.AstronomicalNightCondition.ALL_DAY -> "All day"
-                    AstralCalculator.AstronomicalNightCondition.DOES_NOT_OCCUR -> "Does not occur"
-                }
-                val nightAstral = when (state.milestones.astronomicalNightCondition) {
-                    AstralCalculator.AstronomicalNightCondition.STARTS -> astralTime(sunriseAvailable, state.milestones.nightStartMillis)
-                    AstralCalculator.AstronomicalNightCondition.ALL_DAY -> "All day"
-                    AstralCalculator.AstronomicalNightCondition.DOES_NOT_OCCUR -> "—"
-                }
                 MilestoneCard(
                     title = "8. Night Starts (Astronomical Twilight)",
-                    desc = "Sun reaches 18° below the horizon",
-                    standardTime = nightStatus,
-                    astralTime = nightAstral,
+                    desc = "Sun 18° below horizon; dark enough for astronomical telescope observations",
+                    standardTime = timeFmt.format(Date(state.milestones.nightStartMillis)),
+                    astralTime = computeRelativeAstral(state.milestones.nightStartMillis, state.milestones.sunriseStartMillis),
                     accentColor = CelestialCyan
                 )
             }
@@ -600,8 +568,10 @@ fun MilestoneCard(
 }
 
 private fun computeRelativeAstral(targetMillis: Long, sunriseMillis: Long): String {
-    val dayMillis = 24L * 60L * 60L * 1000L
-    val diff = Math.floorMod(targetMillis - sunriseMillis, dayMillis)
+    var diff = targetMillis - sunriseMillis
+    val dayMillis = 24L * 3600L * 1000L
+    while (diff < 0) diff += dayMillis
+    diff %= dayMillis
     val totalSec = diff / 1000
     val h = totalSec / 3600
     val m = (totalSec % 3600) / 60

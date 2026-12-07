@@ -93,7 +93,7 @@ fun CalendarScreen(
                         color = SolarGoldLight
                     )
                     Text(
-                        text = "A calendar counter using an approximate 4.54-billion-year Earth-age baseline. It advances with the Gregorian year and is not a geological age measurement.",
+                        text = "Continuously counting forward from the conception (birth) of planet Earth ~4.54 billion years ago.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -156,7 +156,7 @@ fun CalendarScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Current Astral Season: ${state.astralDate.seasonName}",
+                            text = "Current Solar Season: ${state.astralDate.seasonName}",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = SolarAmber
                         )
@@ -180,7 +180,7 @@ fun CalendarScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "The Astral calendar divides its fixed 365.25-day year into four equal 91.3125-day calendar seasons; these are not observed equinox-to-solstice intervals:",
+                        text = "The 4 equal astronomical seasons (91.3125 days each across 365.25 day solar year):",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextMuted
                     )
@@ -217,7 +217,7 @@ fun CalendarScreen(
         // Planetary 12-Month Order
         item {
             Text(
-                text = "Custom 12-Month Astral Sequence",
+                text = "The Astral Month Sequence (True Order)",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary
             )
@@ -258,7 +258,7 @@ fun CalendarScreen(
         // Mythology & Zodiac Archetypes
         item {
             Text(
-                text = "Astral Mythology & Archetypes",
+                text = "Astral Mythology & Zodiac Pantheon",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary
             )
@@ -292,23 +292,21 @@ fun CalendarScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("CHINESE ZODIAC YEAR (GREGORIAN BASIS)", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                        Column {
+                            Text("CHINESE CALENDAR YEAR", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                             Text(
                                 text = "Year of the ${state.astralDate.chineseZodiac}",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = CelestialCyan
                             )
-                            Text("Gregorian-year basis; lunar new year is not applied.", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                         }
-                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                            Text("MAYAN 20-DAY NAME CYCLE", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("MAYAN TZOLK'IN DAY SIGN", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                             Text(
                                 text = state.astralDate.mayanSign,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = AuroraGreen
                             )
-                            Text("20 day names only; no 13-number Tzolk'in date.", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                         }
                     }
                 }

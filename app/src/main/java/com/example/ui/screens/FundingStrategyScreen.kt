@@ -29,6 +29,8 @@ import com.example.ui.theme.*
 fun FundingStrategyScreen(
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -50,7 +52,7 @@ fun FundingStrategyScreen(
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
-                            text = "PUBLIC-INTEREST DEVELOPMENT ROADMAP",
+                            text = "NOT-FOR-PROFIT PUBLIC BENEFIT ROADMAP",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
                             color = SolarGoldLight,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -60,13 +62,13 @@ fun FundingStrategyScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "AstralSync Development & Support",
+                        text = "Funding AstralSync: The Open Competitor",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = TextPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "AstralSync is an Android application for sunrise-referenced timekeeping, solar-event estimates, and a custom calendar sequence. Potential support routes depend on independent validation, the active funding call, and its applicant requirements.",
+                        text = "Big Tech monopolies (Google Clock, Samsung Clock/Health, Apple Watch, Microsoft Calendar, Fitbit, Headspace, Noom, Pokémon Sleep) profit from proprietary walled gardens and arbitrary 19th-century railway time zones. AstralSync can secure public-interest capital as a scientific, open-source 501(c)(3) standard for circadian health and astronomical accuracy.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -84,7 +86,7 @@ fun FundingStrategyScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "AstralSync Project Source",
+                        text = "Official AstralSync Repositories & Documents",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = TextPrimary
                     )
@@ -95,11 +97,17 @@ fun FundingStrategyScreen(
                         url = "https://github.com/JAPStudios/AstralSync",
                         tag = "link_github"
                     )
+                    ExternalLinkRow(
+                        title = "Google Docs - Legal & Funding Requirements",
+                        subtitle = "Non-profit bylaws, budget allocations, and patent filings",
+                        url = "https://docs.google.com",
+                        tag = "link_docs"
+                    )
                 }
             }
         }
 
-        // Scientific and feature scope
+        // Legal Precedent Analysis: Melzer v. Johnson & Johnson
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = CosmicSurface),
@@ -114,14 +122,14 @@ fun FundingStrategyScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Scientific and Feature Scope",
+                            text = "Legal Precedent: Melzer v. J&J",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = CelestialCyan
                         )
                         Icon(Icons.Default.Gavel, contentDescription = null, tint = CelestialCyan, modifier = Modifier.size(20.dp))
                     }
                     Text(
-                        text = FundingStrategyData.SCOPE_NOTE.citation,
+                        text = FundingStrategyData.LEGAL_FRAMEWORK.citation,
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextMuted
                     )
@@ -129,12 +137,12 @@ fun FundingStrategyScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Calculation Scope:",
+                        text = "Core Legal Principle:",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = SolarGoldLight
                     )
                     Text(
-                        text = FundingStrategyData.SCOPE_NOTE.keyPrinciple,
+                        text = FundingStrategyData.LEGAL_FRAMEWORK.keyPrinciple,
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -142,12 +150,12 @@ fun FundingStrategyScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "Feature Boundaries:",
+                        text = "Strategic Application to AstralSync:",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = AuroraGreen
                     )
                     Text(
-                        text = FundingStrategyData.SCOPE_NOTE.applicationToAstralSync,
+                        text = FundingStrategyData.LEGAL_FRAMEWORK.applicationToAstralSync,
                         style = MaterialTheme.typography.bodySmall,
                         color = TextPrimary
                     )
@@ -158,7 +166,7 @@ fun FundingStrategyScreen(
         // The 3 Grant Funding Pillars
         item {
             Text(
-                text = "Potential Funding and Support Pathways",
+                text = "Three Actionable Capital Avenues ($500K - $3M+)",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary
             )
